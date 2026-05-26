@@ -389,6 +389,7 @@ global_variable
 u32
 Max_Image_Depth = 15;
 
+#define Default_Max_Image_Depth 15
 #define Min_Image_Depth 10
 #define Number_of_LODs (Max_Image_Depth - Min_Image_Depth + 1)
 #define Pixel_Resolution(depth) (1 << (depth))
@@ -2077,6 +2078,21 @@ MainArgs
     ThreadPoolWait(Thread_Pool);
     printf("\n");
     if (Global_Error_Flag) exit(EXIT_FAILURE);
+
+    if (Max_Image_Depth > Default_Max_Image_Depth)
+    {
+        u32 densityScale = 1 << (2 * (Max_Image_Depth - Default_Max_Image_Depth));
+        u32 nPixels = Pixel_Resolution(Max_Image_Depth);
+        PrintStatus("Applying density correction (scale factor: %u)", densityScale);
+        ForLoop(nPixels)
+        {
+            ForLoop2(nPixels - index)
+            {
+                u32 scaled = (u32)Images[0][index][index2] * densityScale;
+                Images[0][index][index2] = (u16)(scaled > (u32)u16_max ? u16_max : scaled);
+            }
+        }
+    }
 
     MipMap_Weighted_Median_Kernels = PushArray(Working_Set, weighted_median_kernel *, Number_of_LODs - 1);
     u32 mipMapLevels[Number_of_LODs];
