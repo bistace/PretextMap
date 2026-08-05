@@ -1774,7 +1774,9 @@ CreateMipMap(void *in)
 
                     heap_node node;
                     node.value = (u32)pixel;
-                    node.weight = weight * ((f32)pixel + ((u64)Total_Good_Reads > (u64)1e7 ? 1.0f : (f32)1e-4));
+                    // A global read-count threshold makes mipmaps change
+                    // discontinuously and lets empty bins dominate sparse maps.
+                    node.weight = weight * ((f32)pixel + 1e-4f);
                     totalWeight += node.weight;
 
                     HeapInsertKey(heap, node);
