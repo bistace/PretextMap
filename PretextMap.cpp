@@ -534,6 +534,8 @@ ProcessBodyLine(void *in)
 
         // SAM flags:
         //       0x1 = paired read
+        //      0x40 = first read in pair
+        //      0x80 = second read in pair
         //   ! 0xf0c = none of these are set:
         //         0x4  read unmapped
         //         0x8  mate unmapped
@@ -541,7 +543,10 @@ ProcessBodyLine(void *in)
         //       0x200  read fails platform/vendor quality checks
         //       0x400  read is PCR or optical duplicate
         //       0x800  supplementary alignment
-        if ((flags & 0x1) && !(flags & 0xf0c))
+        // Each SAM pair has two alignment records for the same contact. Pairs
+        // input already has one record per contact.
+        u32 isFirstRecordForPair = File_Type == pairs || (flags & 0xc0) == 0x40;
+        if (isFirstRecordForPair && (flags & 0x1) && !(flags & 0xf0c))
         {
             u32 contigName1[16];
             line = PushStringIntoIntArray(contigName1, ArrayCount(contigName1), ++line, '\t');
